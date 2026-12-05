@@ -1,0 +1,14 @@
+# secrets (WiFi / NETPIE / Telegram keys)
+esp32/include/secrets.h
+
+# PlatformIO
+.pio/
+.vscode/.browse*
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.vscode/ipch
+
+# STM32CubeIDE build output
+stm32/**/Debug/
+stm32/**/Release/
+*.launch

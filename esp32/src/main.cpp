@@ -82,16 +82,24 @@ static void telegramNotify(const String &text) {
 }
 
 // ---------- MQTT ----------
+static String lastCmd, lastCmdTopic;
+static void publishShadow();
 static void onMqttMessage(char *topic, byte *payload, unsigned int len) {
   String msg;
   for (unsigned int i = 0; i < len; i++) msg += (char)payload[i];
   msg.trim();
   Serial.printf("[mqtt] %s: %s\n", topic, msg.c_str());
-  if (String(topic) == "@msg/cmd") {
+  String t(topic);
+  // REST API delivers on "@msg/cmd"; NETPIE dashboard buttons may use other
+  // message/private prefixes, so accept any topic whose last segment is "cmd".
+  if (t == "@msg/cmd" || t.endsWith("/cmd")) {
     String up = msg;
     up.toUpperCase();
     if (up == "PING" || up == "MUTE" || up == "UNMUTE" || up == "TEST" || up == "ZERO" || up.startsWith("CFG ")) {
       sendToStm(up);
+      lastCmd = up;
+      lastCmdTopic = t;
+      publishShadow();
     } else {
       Serial.println("[mqtt] ignored unknown command");
     }
@@ -114,7 +122,11 @@ static void publishShadow() {
     d["muted"] = tel.muted;
     d["stm32_uptime_s"] = tel.uptime;
   }
-  char buf[400];
+  if (lastCmd.length()) {
+    d["last_cmd"] = lastCmd;
+    d["last_cmd_topic"] = lastCmdTopic;
+  }
+  char buf[512];
   size_t n = serializeJson(doc, buf, sizeof buf);
   mqtt.publish("@shadow/data/update", (const uint8_t *)buf, n);
 }
@@ -136,7 +148,8 @@ static void ensureConnections() {
   Serial.print("[mqtt] connecting to NETPIE... ");
   if (mqtt.connect(NETPIE_CLIENT_ID, NETPIE_TOKEN, NETPIE_SECRET)) {
     Serial.println("ok");
-    mqtt.subscribe("@msg/cmd");
+    mqtt.subscribe("@msg/#");
+    mqtt.subscribe("@private/#");
   } else {
     Serial.printf("failed rc=%d\n", mqtt.state());
   }

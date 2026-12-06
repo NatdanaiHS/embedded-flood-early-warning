@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood Node Wiring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: workshop assembly sheet, calm and exact, no decoration
+   IDEA: the instruction card that comes in an electronics kit
+   PICTURE: top-down breadboard map; tap a step to light up its wires
+   COLOUR and TYPE: white sheet, board grey, wire colours carry meaning; IBM Plex Sans Thai
+   LAYOUT: title + wire count, big map, step list beside/below, then demo rig and damage check */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15171a,#e9eaec);--mute:light-dark(#5b6068,#a2a7af);
+--line:light-dark(#e3e4e7,#2c3036);--panel:light-dark(#f6f6f7,#1a1d21);--board:light-dark(#efede8,#23262b);
+--hole:light-dark(#b9b5ad,#50555d);--chip:light-dark(#ffffff,#2b2f35);
+--v5:#d62828;--v33:#ef8a00;--gnd:light-dark(#1d1f22,#d9dbde);--trig:#d4a200;--echo:#2b9348;
+--wat:#1f6feb;--buz:#8e44ad;--tx:light-dark(#aeb3ba,#f4f4f4);--rx:#6b7280;--railr:#d62828;--railb:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai","IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.2;margin:0 0 12px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:70ch}
+.mute{color:var(--mute)}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:14px}
+.kpi b{font-size:26px;display:block;line-height:1.1}
+.kpi span{font-size:14px;color:var(--mute)}
+.map{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:980px){.map{grid-template-columns:minmax(0,1fr)}}
+.figwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.figwrap svg{display:block;width:100%;min-width:720px;height:auto}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);cursor:pointer;transition:border-color .15s}
+.step[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.step header{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.step .tag{font-size:13px;color:var(--mute);white-space:nowrap}
+.step ul{margin:6px 0 0;padding:0;list-style:none}
+.step li{display:flex;gap:10px;align-items:flex-start;padding:4px 0;font-size:15px}
+.step input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--ink)}
+.sw{display:inline-block;width:14px;height:6px;border-radius:3px;vertical-align:middle;margin-inline-end:6px}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--panel)}
+.card svg{width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+ol.check{padding-left:22px;margin:0}ol.check li{margin:6px 0}
+.warn{border-left:4px solid var(--v5);padding:10px 14px;background:var(--panel);border-radius:0 8px 8px 0;margin:12px 0}
+button.reset{font:inherit;font-size:14px;padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.reset:focus-visible,.step:focus-visible{outline:2px solid var(--wat);outline-offset:2px}
+.wire{transition:opacity .2s}
+svg.dim .wire{opacity:.12}svg.dim .wire.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.wire,.step{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+  <h1>ผังต่อสาย Flood Node: breadboard เดียว ต่อครั้งเดียวไม่มั่ว</h1>
+  <p class="mute">Nucleo‑F411RE + ESP32‑S3 + HC‑SR04 + Water sensor + Buzzer. ใช้ breadboard เป็น “ปลั๊กพ่วง” แบ่งเป็นพอร์ตละตัว แต่ละพอร์ตมีสายไฟ 2 เส้นไปราง และสายสัญญาณ 1–2 เส้นไป Nucleo กดที่ขั้นตอนด้านขวาเพื่อไฮไลต์สายในรูป</p>
+  <div class="kpis">
+    <div class="kpi"><b>14</b><span>สายผู้‑ผู้ (บนบอร์ด)</span></div>
+    <div class="kpi"><b>3</b><span>สายผู้‑เมีย (ไป ESP32)</span></div>
+    <div class="kpi"><b>7 + 7</b><span>เมีย‑เมีย + ผู้‑ผู้ ทำสายต่อยาว (วันเดโม)</span></div>
+    <div class="kpi"><b>3</b><span>แรงดัน: 5V บน · 3.3V ล่าง · GND ร่วม</span></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="map">
+    <figure>
+      <div class="figwrap"><svg id="bb" viewBox="0 0 1000 620" role="img" aria-label="ผังบอร์ด: ราง 5V ด้านบน, 3.3V ด้านล่าง, พอร์ต HC-SR04 คอลัมน์ 5-8, Water 12-14, Buzzer 20-22, ESP32 ต่อกับ D8 D2 และ GND"></svg></div>
+      <figcaption>มองจากด้านบน ใช้แค่คอลัมน์ 1–30 (ครึ่งซ้ายของบอร์ด) บอร์ดบางรุ่นตัดรางไฟตรงกลาง จะได้ไม่ต้องสนใจ เส้นประ = สายต่อยาวไป sensor ตอนเดโม จอเล็กให้เลื่อนรูปซ้าย–ขวาได้</figcaption>
+    </figure>
+    <div>
+      <div class="steps" id="steps"></div>
+      <p class="hint">ติ๊กไว้ระหว่างต่อ ค่าจำไว้ในเครื่องนี้เท่านั้น</p>
+      <button class="reset" id="reset" type="button">ล้างเครื่องหมายทั้งหมด</button>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="grid2">
+    <div>
+      <h2>สายมีแต่ผู้‑ผู้กับเมีย‑เมีย ทำยังไง</h2>
+      <p>Nucleo และ breadboard เป็น <b>รู (เมีย)</b> ส่วน sensor และ ESP32 เป็น <b>เข็ม (ผู้)</b> เลยใช้กฎง่ายๆ</p>
+      <table class="stack">
+        <thead><tr><th>ต่อจาก</th><th>ไป</th><th>ใช้สาย</th></tr></thead>
+        <tbody>
+          <tr><td>Nucleo (รู)</td><td>breadboard (รู)</td><td>ผู้‑ผู้</td></tr>
+          <tr><td>sensor ขาเข็ม</td><td>breadboard</td><td>เสียบตรง หรือสายต่อยาว</td></tr>
+          <tr><td>ESP32 ขาเข็ม</td><td>Nucleo / ราง</td><td>ผู้‑เมีย (หรือสายต่อยาว)</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px"><b>สายต่อยาว</b> = เอาสายเมีย‑เมียสวมขา sensor แล้วเสียบสายผู้‑ผู้เข้าอีกปลายของเมีย‑เมีย ได้สายผู้‑เมียที่ยาวขึ้นเท่าตัว <b>พันเทปตรงรอยต่อ</b> และเขียนชื่อบนเทปกำกับ (VCC, TRIG, ...) ถ้าผู้‑เมียไม่พอสำหรับ ESP32 ก็ใช้วิธีเดียวกัน</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 520 190" role="img" aria-label="สายต่อยาว: สายเมีย-เมียสวมขาเซนเซอร์ ต่อกับสายผู้-ผู้ แล้วเสียบลง breadboard">
+        <rect x="14" y="56" width="70" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="49" y="96" font-size="13" text-anchor="middle" fill="currentColor">sensor</text>
+        <line x1="84" y1="91" x2="110" y2="91" stroke="currentColor" stroke-width="3"/>
+        <rect x="110" y="82" width="22" height="18" rx="3" fill="currentColor"/>
+        <path d="M132 91 C180 91 190 60 240 60" fill="none" stroke="var(--wat)" stroke-width="5" stroke-linecap="round"/>
+        <rect x="240" y="51" width="22" height="18" rx="3" fill="currentColor"/>
+        <rect x="236" y="44" width="62" height="32" rx="6" fill="none" stroke="var(--v33)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="267" y="36" font-size="12" text-anchor="middle" fill="currentColor">พันเทป + เขียนชื่อ</text>
+        <line x1="262" y1="60" x2="276" y2="60" stroke="currentColor" stroke-width="3"/>
+        <rect x="276" y="51" width="22" height="18" rx="3" fill="currentColor"/>
+        <path d="M298 60 C350 60 360 120 410 120" fill="none" stroke="var(--echo)" stroke-width="5" stroke-linecap="round"/>
+        <rect x="410" y="111" width="22" height="18" rx="3" fill="currentColor"/>
+        <line x1="432" y1="120" x2="452" y2="120" stroke="currentColor" stroke-width="3"/>
+        <rect x="452" y="100" width="56" height="40" rx="4" fill="var(--board)" stroke="currentColor" stroke-width="1.5"/>
+        <text x="480" y="160" font-size="12" text-anchor="middle" fill="currentColor">breadboard</text>
+        <text x="186" y="128" font-size="13" text-anchor="middle" fill="currentColor">เมีย‑เมีย</text>
+        <text x="352" y="150" font-size="13" text-anchor="middle" fill="currentColor">ผู้‑ผู้</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>วางของวันเดโม: บอร์ดอยู่สูง น้ำอยู่ต่ำ</h2>
+  <div class="grid2">
+    <div class="card">
+      <svg viewBox="0 0 760 420" role="img" aria-label="ภาพด้านข้าง: บอร์ดวางบนกล่อง, ไม้บรรทัดยื่นไปเหนือภาชนะ, HC-SR04 หันลงหาน้ำ, water sensor แปะผนังด้านในภาชนะ">
+        <line x1="10" y1="390" x2="750" y2="390" stroke="currentColor" stroke-width="2"/>
+        <rect x="30" y="250" width="250" height="140" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="155" y="330" font-size="14" text-anchor="middle" fill="currentColor">กล่อง / กองหนังสือ</text>
+        <rect x="50" y="232" width="200" height="18" rx="3" fill="var(--board)" stroke="currentColor"/>
+        <rect x="70" y="210" width="70" height="22" rx="3" fill="var(--chip)" stroke="currentColor"/>
+        <text x="105" y="204" font-size="12" text-anchor="middle" fill="currentColor">Nucleo</text>
+        <rect x="170" y="216" width="60" height="16" rx="3" fill="currentColor"/>
+        <text x="200" y="208" font-size="12" text-anchor="middle" fill="currentColor">ESP32</text>
+        <rect x="292" y="120" width="12" height="270" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="292" y="112" width="300" height="10" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="440" y="104" font-size="13" text-anchor="middle" fill="currentColor">ไม้บรรทัด / ตะเกียบ ยื่นไปเหนือภาชนะ</text>
+        <rect x="470" y="124" width="80" height="22" rx="3" fill="var(--wat)"/>
+        <circle cx="492" cy="146" r="8" fill="none" stroke="currentColor"/><circle cx="528" cy="146" r="8" fill="none" stroke="currentColor"/>
+        <text x="610" y="140" font-size="13" fill="currentColor">HC‑SR04 หันลง</text>
+        <path d="M492 156 L460 326 M528 156 L560 326" stroke="var(--wat)" stroke-dasharray="5 5" fill="none"/>
+        <path d="M400 300 L400 390 L620 390 L620 300" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <rect x="402" y="330" width="216" height="58" fill="var(--wat)" opacity=".25"/>
+        <rect x="410" y="290" width="14" height="80" rx="2" fill="var(--v5)"/>
+        <text x="392" y="282" font-size="13" text-anchor="end" fill="currentColor">water sensor แปะผนังด้านใน</text>
+        <text x="392" y="300" font-size="13" text-anchor="end" fill="currentColor">ขาอยู่เหนือขอบภาชนะ</text>
+        <line x1="660" y1="150" x2="660" y2="388" stroke="currentColor" marker-start="url(#a1)" marker-end="url(#a1)"/>
+        <text x="670" y="270" font-size="13" fill="currentColor">H ≈ 20–25 cm</text>
+        <path d="M250 232 C300 160 400 120 470 128" fill="none" stroke="var(--echo)" stroke-width="2" stroke-dasharray="6 4"/>
+        <path d="M250 240 C330 250 390 260 417 290" fill="none" stroke="var(--buz)" stroke-width="2" stroke-dasharray="6 4"/>
+        <rect x="380" y="392" width="270" height="8" fill="var(--hole)"/>
+        <text x="515" y="415" font-size="13" text-anchor="middle" fill="currentColor">ถาด / ผ้ารองกันหก</text>
+        <defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="currentColor"/></marker></defs>
+      </svg>
+    </div>
+    <div>
+      <ol class="check">
+        <li><b>บอร์ดทุกตัวอยู่บนกล่อง</b> สูงกว่าขอบภาชนะ และห่างภาชนะอย่างน้อย 15 cm ถ้าน้ำหกจะไม่ไหลไปโดนบอร์ด</li>
+        <li><b>HC‑SR04 หันลงตรงๆ</b> สูงจากก้นภาชนะ ~20–25 cm ภาชนะกว้าง ≥ 10 cm ไม่งั้นเสียงสะท้อนผนังแล้วค่ากระโดด</li>
+        <li><b>Water sensor</b> แปะเทปที่ผนังด้านใน ให้ปลายแถบทองแดงสูงจากก้น ~1–2 cm และ<b>ขาต้องอยู่เหนือขอบ</b> เลือกภาชนะลึกพอๆ กับความยาว sensor (กล่องอาหาร ~7–9 cm)</li>
+        <li><b>รอยต่อสายต่อยาว</b> พันเทปแล้ววางบนกล่อง ห้ามห้อยเหนือน้ำ</li>
+        <li>รองด้วยถาดหรือผ้า เทน้ำช้าๆ จากแก้วอีกใบ จะเห็นความเร็วน้ำขึ้นและเวลาที่เหลือ (ETA) บน dashboard</li>
+        <li>ไฟเลี้ยงวันเดโม: USB จากโน้ตบุ๊ก 2 เส้น หรือ power bank 2 ช่อง WiFi ใช้ hotspot มือถือ</li>
+        <li>ติดตั้งเสร็จบอกผม ผมจะสั่ง <code>ZERO</code> แล้วตั้งค่า <code>CFG</code> ให้ตรงกับความสูงจริงผ่าน NETPIE</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>หลังน้ำหก: เช็กว่าบอร์ดเสียไหม</h2>
+  <div class="warn">ห้ามเสียบ USB จนกว่าจะแห้งสนิท ถ้าบอร์ดโดนน้ำ ให้รออย่างน้อย 1–2 ชั่วโมงใต้พัดลม ถ้ามีแอลกอฮอล์ไอโซโพรพิลเช็ดได้</div>
+  <div class="grid2">
+    <ol class="check">
+      <li><b>ดูด้วยตา:</b> มีคราบขาว ขาเป็นสนิมเขียว หรือรอยไหม้ไหม ดูใต้หัว USB และใต้ header ด้วย</li>
+      <li><b>เสียบ Nucleo ตัวเดียว</b> ยังไม่ต่อสายอื่น: ไฟแดง LD3 (PWR) ติด, ไฟ LD1 (COM) ติด, ไฟเขียว LD2 กะพริบ = โปรแกรมเรายังรันอยู่</li>
+      <li>เอานิ้วแตะชิปเบาๆ ถ้า<b>ร้อนจัด หรือมีกลิ่นไหม้ ถอดทันที</b></li>
+      <li>บอกผม ผมจะเช็กผ่าน ST‑Link และแฟลชโปรแกรมใหม่เพื่อยืนยัน</li>
+      <li><b>เสียบ ESP32 ตัวเดียว</b> ไฟ power ติด แล้วผมเช็กว่าขึ้น Online บน NETPIE</li>
+      <li>ต่อสายตามผังทีละพอร์ต แล้วให้ผมเช็กค่า sensor ทีละตัว</li>
+    </ol>
+    <div class="card">
+      <h3>breadboard ที่โดนน้ำ</h3>
+      <p>เป่าจนแห้งแล้วใช้ต่อได้ปกติ ถ้าพอร์ตไหนอ่านค่าเพี้ยน เช่น ค่าน้ำขึ้นทั้งที่แห้ง ให้ย้ายทั้งพอร์ตไปคอลัมน์อื่นที่ว่าง (เช่น 24–27) ภายในคอลัมน์อาจยังมีน้ำค้างหรือคราบ</p>
+      <h3 style="margin-top:12px">อาการที่ชี้ว่ามีปัญหา</h3>
+      <p class="mute" style="margin:0">คอมไม่เห็นบอร์ด (เคยเจอ unknown device) · ไฟไม่ติดเลย · บอร์ดรีเซ็ตเองเรื่อยๆ · ค่า sensor กระโดดผิดปกติ</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const X=c=>385+(c-1)*20;
+const Y={tp:140,tn:160,a:192,b:210,c:228,d:246,e:264,f:300,g:318,h:336,i:354,j:372,bp:404,bn:424};
+const C={v5:'var(--v5)',v33:'var(--v33)',g:'var(--gnd)',tr:'var(--trig)',ec:'var(--echo)',wa:'var(--wat)',bu:'var(--buz)',tx:'var(--tx)',rx:'var(--rx)'};
+const pinsL=[['3V3',180],['5V',210],['GND',240],['A0',320]];
+const pinsR=[['D8',410],['D6',470],['D5',495],['D4',520],['D2',570]];
+const P=n=>{const f=[...pinsL,...pinsR].find(p=>p[0]===n);return [200,f[1]]};
+const wires=[
+ ['p',P('5V'),[X(2),Y.tp],C.v5],['p',P('GND'),[X(3),Y.tn],C.g],['p',P('3V3'),[X(2),Y.bp],C.v33],['p',[X(29),Y.tn],[X(29),Y.bn],C.g],
+ ['u',[X(5),Y.a],[X(5),Y.tp],C.v5],['u',[X(8),Y.a],[X(8),Y.tn],C.g],['u',P('D6'),[X(6),Y.b],C.tr],['u',P('D5'),[X(7),Y.b],C.ec],
+ ['w',[X(13),Y.j],[X(13),Y.bp],C.v33],['w',[X(14),Y.j],[X(14),Y.bn],C.g],['w',P('A0'),[X(12),Y.i],C.wa],
+ ['b',[X(21),Y.j],[X(21),Y.bp],C.v33],['b',[X(22),Y.j],[X(22),Y.bn],C.g],['b',P('D4'),[X(20),Y.i],C.bu],
+ ['e',P('D8'),[460,520],C.tx],['e',P('D2'),[520,520],C.rx],['e',[600,520],[X(26),Y.bn],C.g]
+];
+const chains=[
+ ['u',[575,96],[X(5),Y.d],C.v5],['u',[605,96],[X(6),Y.d],C.tr],['u',[635,96],[X(7),Y.d],C.ec],['u',[665,96],[X(8),Y.d],C.g],
+ ['w',[716,492],[X(12),Y.h],C.wa],['w',[740,492],[X(13),Y.h],C.v33],['w',[764,492],[X(14),Y.h],C.g]
+];
+const path=(a,b)=>{const [x1,y1]=a,[x2,y2]=b;
+ if(x1===x2)return `M${x1} ${y1}L${x2} ${y2}`;
+ const dx=Math.max(40,Math.abs(x2-x1)*.45);return `M${x1} ${y1}C${x1+dx} ${y1} ${x2-dx*.2} ${y2+(y2>y1?-60:60)} ${x2} ${y2}`};
+let s='';
+s+=`<rect x="338" y="120" width="655" height="320" rx="10" fill="var(--board)" stroke="var(--hole)"/>`;
+s+=`<line x1="380" y1="132" x2="975" y2="132" stroke="var(--railr)" stroke-width="2"/><line x1="380" y1="168" x2="975" y2="168" stroke="var(--railb)" stroke-width="2"/>`;
+s+=`<line x1="380" y1="396" x2="975" y2="396" stroke="var(--railr)" stroke-width="2"/><line x1="380" y1="432" x2="975" y2="432" stroke="var(--railb)" stroke-width="2"/>`;
+s+=`<rect x="370" y="279" width="605" height="6" rx="3" fill="var(--hole)" opacity=".5"/>`;
+for(let c=1;c<=30;c++){for(const r of['tp','tn','a','b','c','d','e','f','g','h','i','j','bp','bn'])s+=`<rect x="${X(c)-3.5}" y="${Y[r]-3.5}" width="7" height="7" rx="1.5" fill="var(--hole)"/>`;
+ if(c%5===0||c===1)s+=`<text x="${X(c)}" y="181" font-size="11" text-anchor="middle" fill="var(--mute)">${c}</text>`}
+for(const [r,l] of [['a','a'],['e','e'],['f','f'],['j','j']])s+=`<text x="372" y="${Y[r]+4}" font-size="11" text-anchor="end" fill="var(--mute)">${l}</text>`;
+s+=`<text x="346" y="${Y.tp+4}" font-size="11" fill="var(--v5)" font-weight="700">5V</text><text x="341" y="${Y.tn+4}" font-size="11" fill="currentColor">GND</text>`;
+s+=`<text x="342" y="${Y.bp+4}" font-size="11" fill="var(--v33)" font-weight="700">3V3</text><text x="341" y="${Y.bn+4}" font-size="11" fill="currentColor">GND</text>`;
+s+=`<text x="345" y="110" font-size="13" fill="currentColor" font-weight="600">พอร์ต HC‑SR04 · คอลัมน์ 5–8</text>`;
+s+=`<text x="${X(13)}" y="460" font-size="13" text-anchor="middle" fill="currentColor" font-weight="600">พอร์ตน้ำ · 12–14</text>`;
+s+=`<text x="${X(21)}" y="460" font-size="13" text-anchor="middle" fill="currentColor" font-weight="600">พอร์ต Buzzer · 20–22</text>`;
+s+=`<rect x="20" y="150" width="180" height="200" rx="8" fill="var(--chip)" stroke="currentColor"/><text x="30" y="142" font-size="13" font-weight="600" fill="currentColor">Nucleo ฝั่งซ้าย (POWER · A0)</text>`;
+s+=`<rect x="20" y="390" width="180" height="200" rx="8" fill="var(--chip)" stroke="currentColor"/><text x="30" y="382" font-size="13" font-weight="600" fill="currentColor">Nucleo ฝั่งขวา (D pins)</text>`;
+for(const [n,y] of [...pinsL,...pinsR])s+=`<text x="186" y="${y+5}" font-size="14" text-anchor="end" fill="currentColor" font-weight="600">${n}</text><rect x="193" y="${y-5}" width="10" height="10" rx="2" fill="currentColor"/>`;
+s+=`<rect x="420" y="520" width="220" height="70" rx="8" fill="var(--chip)" stroke="currentColor"/><text x="530" y="574" font-size="14" text-anchor="middle" font-weight="600" fill="currentColor">ESP32‑S3</text>`;
+for(const [n,x] of [['18',460],['17',520],['G',600]])s+=`<rect x="${x-5}" y="515" width="10" height="10" rx="2" fill="currentColor"/><text x="${x}" y="542" font-size="13" text-anchor="middle" fill="currentColor">${n}</text>`;
+s+=`<rect x="550" y="40" width="140" height="56" rx="6" fill="var(--wat)"/><circle cx="590" cy="64" r="14" fill="none" stroke="#fff" stroke-width="2"/><circle cx="650" cy="64" r="14" fill="none" stroke="#fff" stroke-width="2"/>`;
+s+=`<text x="700" y="58" font-size="13" fill="currentColor" font-weight="600">HC‑SR04</text><text x="700" y="76" font-size="12" fill="var(--mute)">VCC TRIG ECHO GND → d5–d8</text><text x="700" y="94" font-size="12" fill="var(--mute)">ทดสอบบนโต๊ะ: เสียบ e5–e8 ตรงได้</text>`;
+s+=`<rect x="706" y="492" width="160" height="40" rx="5" fill="var(--v5)"/><text x="876" y="508" font-size="13" fill="currentColor" font-weight="600">Water</text><text x="876" y="524" font-size="12" fill="var(--mute)">S + − → h12–h14</text>`;
+s+=`<rect x="${X(20)-6}" y="${Y.f-8}" width="52" height="16" rx="3" fill="currentColor" class="wire wb"/><text x="${X(23)+2}" y="${Y.f+5}" font-size="12" fill="currentColor">Buzzer เสียบตรง S + −</text>`;
+const all=[...wires.map(w=>[...w,0]),...chains.map(w=>[...w,1])];
+for(const [id,a,b,col,dash] of all){const d=path(a,b);
+ s+=`<g class="wire" data-s="${id}"><path d="${d}" fill="none" stroke="var(--panel)" stroke-width="${dash?5:8}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${dash?3:5}" stroke-linecap="round" ${dash?'stroke-dasharray="7 5"':''}/>`
+ +`<circle cx="${b[0]}" cy="${b[1]}" r="4.5" fill="${col}" stroke="var(--panel)" stroke-width="1.5"/></g>`}
+const svg=document.getElementById('bb');svg.innerHTML=s;
+
+const steps=[
+ {id:'p',t:'ไฟเลี้ยง breadboard',w:'ผู้‑ผู้ ×4',c:[C.v5,C.g,C.v33],items:['Nucleo 5V → ราง + บน คอลัมน์ 2 (แดง)','Nucleo GND → ราง − บน คอลัมน์ 3 (ดำ)','Nucleo 3V3 → ราง + ล่าง คอลัมน์ 2 (ส้ม)','ราง − บน → ราง − ล่าง ที่คอลัมน์ 29 (ดำ)']},
+ {id:'u',t:'พอร์ต HC‑SR04 · คอลัมน์ 5–8',w:'ผู้‑ผู้ ×4',c:[C.tr,C.ec],items:['a5 → ราง + บน (5V)','a8 → ราง − บน','Nucleo D6 → b6 (เหลือง, TRIG)','Nucleo D5 → b7 (เขียว, ECHO)','ทดสอบ: เสียบ HC‑SR04 ลง e5–e8 ตรงๆ VCC อยู่คอลัมน์ 5','เดโม: สายต่อยาว 4 เส้น VCC/TRIG/ECHO/GND → d5/d6/d7/d8']},
+ {id:'w',t:'พอร์ต Water sensor · คอลัมน์ 12–14',w:'ผู้‑ผู้ ×3 + ต่อยาว ×3',c:[C.wa],items:['j13 → ราง + ล่าง (3.3V)','j14 → ราง − ล่าง','Nucleo A0 → i12 (น้ำเงิน)','sensor S/+/− → h12/h13/h14 ด้วยสายต่อยาว (ดูตัวพิมพ์บนขา)']},
+ {id:'b',t:'พอร์ต Buzzer · คอลัมน์ 20–22',w:'ผู้‑ผู้ ×3',c:[C.bu],items:['j21 → ราง + ล่าง (3.3V)','j22 → ราง − ล่าง','Nucleo D4 → i20 (ม่วง)','เสียบโมดูลตั้งขึ้น S → f20, + → f21, − → f22']},
+ {id:'e',t:'ESP32‑S3 ↔ Nucleo',w:'ผู้‑เมีย ×3',c:[C.tx,C.rx],items:['Nucleo D8 → ESP32 ขา 18 (ขาว)','Nucleo D2 → ESP32 ขา 17 (เทา)','ESP32 ขา G → ราง − ล่าง คอลัมน์ 26 (ดำ)']},
+ {id:'k',t:'ตรวจก่อนเสียบ USB',w:'',c:[],items:['5V กับ 3V3 ไม่แตะกันเลย','GND ของทุกบอร์ดต่อถึงกัน (ราง − บนกับล่างโยงแล้ว)','HC‑SR04 ใช้ 5V ส่วน water กับ buzzer ใช้ 3.3V','ถอด USB อยู่ระหว่างต่อสาย']}
+];
+let saved={};try{saved=JSON.parse(localStorage.getItem('fn-wire')||'{}')}catch(e){}
+const box=document.getElementById('steps');
+box.innerHTML=steps.map(st=>`<div class="step" role="button" tabindex="0" aria-pressed="false" data-s="${st.id}"><header><h3>${st.c.map(c=>`<span class="sw" style="background:${c}"></span>`).join('')}${st.t}</h3><span class="tag">${st.w}</span></header><ul>${st.items.map((it,i)=>{const k=st.id+i;return `<li><input type="checkbox" id="c${k}" data-k="${k}" ${saved[k]?'checked':''}><label for="c${k}">${it}</label></li>`}).join('')}</ul></div>`).join('');
+let active=null;
+const show=id=>{active=active===id?null:id;svg.classList.toggle('dim',!!active);
+ for(const g of svg.querySelectorAll('.wire'))g.classList.toggle('on',g.dataset.s===active||(active==='b'&&g.classList.contains('wb')));
+ for(const el of box.querySelectorAll('.step'))el.setAttribute('aria-pressed',String(el.dataset.s===active))};
+box.addEventListener('click',e=>{if(e.target.closest('input,label'))return;const st=e.target.closest('.step');if(st)show(st.dataset.s)});
+box.addEventListener('keydown',e=>{const st=e.target.closest('.step');if(st&&e.target===st&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(st.dataset.s)}});
+box.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;saved[k]=e.target.checked;try{localStorage.setItem('fn-wire',JSON.stringify(saved))}catch(err){}});
+document.getElementById('reset').addEventListener('click',()=>{saved={};try{localStorage.removeItem('fn-wire')}catch(err){}for(const c of box.querySelectorAll('input'))c.checked=false});
+}
+</script>
+</body>
+</html>

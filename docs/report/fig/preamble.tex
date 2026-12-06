@@ -1,0 +1,17 @@
+% Shared preamble for the report figures. Build them all with:  node build_figs.js
+\usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric,shapes.symbols,backgrounds}
+% Thai font: install "TH SarabunPSK" on the machine (see SETUP.md); it is then found by name.
+\setmainfont{TH SarabunPSK}[Scale=1.25]
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}[Scale=0.85]}{\setmonofont{Courier New}[Scale=0.85]}
+\tikzset{
+  >={Stealth[length=2.4mm]},
+  every picture/.style={line width=0.6pt},
+  blk/.style={draw, rectangle, minimum height=10mm, inner sep=4pt, align=center},
+  mcu/.style={blk, line width=1.1pt, minimum width=36mm, minimum height=26mm},
+  dev/.style={blk, minimum width=30mm},
+  note/.style={font=\small, align=center},
+  lbl/.style={font=\small, fill=white, inner sep=1.5pt, align=center},
+  grp/.style={draw, dashed, rounded corners=2pt, inner sep=6pt},
+}

@@ -1,0 +1,26 @@
+\documentclass[border=4pt]{standalone}
+\input{preamble}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,
+    hd/.style={draw, minimum width=30mm, minimum height=10mm, align=center, font=\bfseries},
+    m/.style={->, line width=0.7pt},
+    t/.style={font=\small, fill=white, inner sep=1pt, align=center}]
+  \foreach \x/\n/\l in {0/d/Dashboard, 45/c/NETPIE, 90/e/ESP32-S3, 135/s/STM32} {
+    \node[hd] (\n) at (\x,0) {\l};
+    \draw[dashed, gray] (\x,-5) -- (\x,-92);
+  }
+  % command path
+  \draw[m] (0,-14) -- node[t, above]{กดปุ่ม TEST\\[-3pt]publishMsg} (45,-14);
+  \draw[m] (45,-22) -- node[t, above]{@msg/cmd \char34 TEST\char34} (90,-22);
+  \draw[m] (90,-30) -- node[t, above]{UART: TEST\textbackslash n} (135,-30);
+  \draw[line width=4pt, gray!40] (135,-32) -- (135,-44);
+  \node[font=\small, anchor=west, align=left] at (137,-38) {buzzer ดัง 1 s};
+  \draw[m] (135,-48) -- node[t, above]{\{\char34 ack\char34:\char34 TEST\char34\}} (90,-48);
+  \draw[m] (90,-56) -- node[t, above]{shadow: last\_cmd = TEST} (45,-56);
+  \draw[m] (45,-64) -- node[t, above]{ค่าใหม่บนหน้าจอ} (0,-64);
+  % periodic telemetry
+  \draw[m, densely dotted] (135,-74) -- node[t, above]{telemetry ทุก 500 ms} (90,-74);
+  \draw[m, densely dotted] (90,-82) -- node[t, above]{shadow update ทุก 2 s} (45,-82);
+  \draw[m, densely dotted] (45,-90) -- node[t, above]{dashboard แสดงค่าล่าสุด} (0,-90);
+\end{tikzpicture}
+\end{document}

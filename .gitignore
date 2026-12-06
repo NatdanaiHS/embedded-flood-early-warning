@@ -12,3 +12,9 @@ esp32/include/secrets.h
 stm32/**/Debug/
 stm32/**/Release/
 *.launch
+
+# report build scratch / local files
+docs/report/node_modules/
+docs/report/fig/build/
+docs/report/~$*.docx
+docs/report/*.pdf

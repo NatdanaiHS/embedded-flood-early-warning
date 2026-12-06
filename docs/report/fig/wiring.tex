@@ -1,0 +1,68 @@
+\documentclass[border=4pt]{standalone}
+\input{preamble}
+% y positions (mm, downwards) of every wire
+\def\yFive{-8}\def\yThree{-16}\def\yGnd{-24}
+\def\yTrig{-42}\def\yEcho{-50}
+\def\yWet{-74}\def\yBz{-96}
+\def\yTx{-122}\def\yRx{-130}
+\def\xFive{52}\def\xThree{60}\def\xGnd{68}
+\newcommand{\pinL}[2]{\node[font=\small, anchor=east] at (30mm,#1mm) {#2};}
+\newcommand{\pinR}[2]{\node[font=\small, anchor=west] at (95mm,#1mm) {#2};}
+\newcommand{\dotat}[2]{\fill (#1mm,#2mm) circle (0.9mm);}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % ---------- Nucleo ----------
+  \draw[line width=1.1pt] (0,0) rectangle (32,-138);
+  \node[font=\bfseries, align=center] at (11,-69) {\rotatebox{90}{STM32 Nucleo-F411RE}};
+  \pinL{\yFive}{5V} \pinL{\yThree}{3V3} \pinL{\yGnd}{GND}
+  \pinL{\yTrig}{PB10 / D6} \pinL{\yEcho}{PB4 / D5}
+  \pinL{\yWet}{PA0 / A0} \pinL{\yBz}{PB5 / D4}
+  \pinL{\yTx}{PA9 / D8 (TX)} \pinL{\yRx}{PA10 / D2 (RX)}
+
+  % ---------- power buses (breadboard rails) ----------
+  \foreach \x/\y/\n in {\xFive/\yFive/5V, \xThree/\yThree/3V3, \xGnd/\yGnd/GND} {
+    \draw (32,\y) -- (\x,\y); \dotat{\x}{\y}
+    \draw[line width=0.9pt] (\x,\y) -- (\x,-136);
+  }
+  \node[font=\small, align=center, anchor=south] at (60,-3) {ราง breadboard};
+
+  % ---------- HC-SR04 ----------
+  \draw (95,-34) rectangle (125,-60);
+  \node[font=\bfseries, anchor=north] at (110,-61) {HC-SR04};
+  \pinR{-37}{VCC} \pinR{\yTrig}{TRIG} \pinR{\yEcho}{ECHO} \pinR{-56}{GND}
+  \draw (\xFive,-37) -- (95,-37); \dotat{\xFive}{-37}
+  \draw (32,\yTrig) -- (95,\yTrig);
+  \draw (32,\yEcho) -- (95,\yEcho);
+  \draw (\xGnd,-56) -- (95,-56); \dotat{\xGnd}{-56}
+
+  % ---------- water sensor ----------
+  \draw (95,-68) rectangle (125,-84);
+  \node[font=\bfseries, anchor=north, align=center] at (110,-85) {Water level sensor};
+  \pinR{-70}{+} \pinR{\yWet}{S} \pinR{-80}{$-$}
+  \draw (\xThree,-70) -- (95,-70); \dotat{\xThree}{-70}
+  \draw (32,\yWet) -- (95,\yWet);
+  \draw (\xGnd,-80) -- (95,-80); \dotat{\xGnd}{-80}
+
+  % ---------- buzzer ----------
+  \draw (95,-92) rectangle (125,-108);
+  \node[font=\bfseries, anchor=north] at (110,-109) {KY-012 buzzer};
+  \pinR{\yBz}{S} \pinR{-100}{+} \pinR{-104}{$-$}
+  \draw (32,\yBz) -- (95,\yBz);
+  \draw (\xThree,-100) -- (95,-100); \dotat{\xThree}{-100}
+  \draw (\xGnd,-104) -- (95,-104); \dotat{\xGnd}{-104}
+
+  % ---------- ESP32-S3 ----------
+  \draw[line width=1.1pt] (95,-118) rectangle (135,-138);
+  \pinR{\yTx}{GPIO18 (RX)} \pinR{\yRx}{GPIO17 (TX)} \pinR{-135}{GND}
+  \node[font=\bfseries, anchor=north] at (115,-139) {ESP32-S3 DevKit};
+  \draw[->] (32,\yTx) -- (95,\yTx);
+  \draw[<-] (34,\yRx) -- (95,\yRx);
+  \draw (\xGnd,-135) -- (95,-135); \dotat{\xGnd}{-135}
+
+  % notes
+  \node[font=\small, align=left, anchor=north west] at (0,-146)
+    {จุดดำ = ต่อถึงกัน, เส้นที่ตัดกันโดยไม่มีจุด = ไม่ได้ต่อกัน\\[-2pt]
+     ESP32-S3 ใช้ไฟจากสาย USB ของตัวเอง ต่อกับ Nucleo แค่ TX, RX และ GND\\[-2pt]
+     UART ทั้งสองฝั่งเป็นระดับ 3.3 V จึงต่อตรงได้ ส่วน ECHO ของ HC-SR04 (5 V) เข้าขา PB4 ซึ่งทนแรงดัน 5 V ได้ (FT)};
+\end{tikzpicture}
+\end{document}

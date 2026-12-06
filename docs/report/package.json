@@ -1,0 +1,12 @@
+{
+  "name": "flood-report",
+  "private": true,
+  "description": "Builds report.docx and the TikZ figures for the Final Project report",
+  "scripts": {
+    "figs": "node fig/build_figs.js",
+    "report": "node build_report.js"
+  },
+  "dependencies": {
+    "docx": "^9.0.0"
+  }
+}

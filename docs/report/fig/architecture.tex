@@ -1,0 +1,41 @@
+\documentclass[border=4pt]{standalone}
+\input{preamble}
+\begin{document}
+\begin{tikzpicture}
+  % STM32 and ESP32 on one row
+  \node[mcu, minimum height=42mm] (stm) at (0,0) {\textbf{STM32}\\[-2pt]Nucleo-F411RE\\[3pt]
+    \small กรองสัญญาณ\\[-3pt]\small คำนวณ rate / ETA\\[-3pt]\small ตัดสินสถานะ สั่ง buzzer};
+  \node[mcu, minimum height=42mm] (esp) at (78mm,0) {\textbf{ESP32-S3}\\[-2pt]DevKit\\[3pt]
+    \small UART $\leftrightarrow$ MQTT\\[-3pt]\small ส่งข้อมูลขึ้น cloud};
+
+  % devices on the left
+  \node[dev] (us)  at (-62mm, 13mm) {HC-SR04\\[-2pt]\small ultrasonic};
+  \node[dev] (wet) at (-62mm, -2mm) {Water level\\[-2pt]\small sensor};
+  \node[dev] (bz)  at (-62mm,-17mm) {KY-012\\[-2pt]\small active buzzer};
+
+  \draw[->] ([yshift=16mm]stm.west) -- node[lbl, above=1pt]{TRIG (PB10)} ([yshift=3mm]us.east);
+  \draw[<-] ([yshift=10mm]stm.west) -- node[lbl, below=1pt]{ECHO (PB4)} ([yshift=-3mm]us.east);
+  \draw[<-] ([yshift=-2mm]stm.west) -- node[lbl, above=1pt]{analog (PA0, ADC)} (wet.east);
+  \draw[->] ([yshift=-17mm]stm.west) -- node[lbl, above=1pt]{GPIO (PB5)} (bz.east);
+
+  % UART link
+  \draw[->] ([yshift=6mm]stm.east) -- node[lbl, above=2pt]{telemetry JSON ทุก 500 ms} ([yshift=6mm]esp.west);
+  \draw[<-] ([yshift=-6mm]stm.east) -- node[lbl, below=2pt]{คำสั่ง: PING, TEST, MUTE,\\[-3pt]UNMUTE, ZERO, CFG} ([yshift=-6mm]esp.west);
+  \node[font=\small\bfseries] at ($(stm.east)!0.5!(esp.west)$) {UART 115200 8N1};
+
+  % cloud and dashboard above
+  \node[cloud, draw, cloud puffs=11, aspect=2.1, inner sep=0pt, align=center]
+       (np) at (78mm, 50mm) {\textbf{NETPIE}\\[-3pt]\small device shadow};
+  \node[blk, minimum width=30mm] (dash) at (0, 50mm) {Dashboard\\[-2pt]\small (เว็บ / มือถือ)};
+
+  \draw[->] ([xshift=-7mm]esp.north) -- node[lbl, left=2pt]{@shadow/data/update\\[-3pt]ทุก 2 s และเมื่อสถานะเปลี่ยน} ([xshift=-7mm]esp.north |- np.south);
+  \draw[<-] ([xshift=7mm]esp.north) -- node[lbl, right=2pt]{@msg/cmd\\[-3pt](MQTT ผ่าน WiFi)} ([xshift=7mm]esp.north |- np.south);
+
+  \draw[->] ([yshift=3mm]np.west) -- node[lbl, above=1pt]{อ่าน shadow} ([yshift=3mm]dash.east);
+  \draw[<-] ([yshift=-3mm]np.west) -- node[lbl, below=1pt]{publishMsg(\char34 cmd\char34, …)} ([yshift=-3mm]dash.east);
+
+  \begin{scope}[on background layer]
+    \node[grp, fit=(us)(wet)(bz), label={[font=\small]above:sensor / actuator}] {};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

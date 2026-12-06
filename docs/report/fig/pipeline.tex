@@ -1,0 +1,28 @@
+\documentclass[border=4pt]{standalone}
+\input{preamble}
+\begin{document}
+\begin{tikzpicture}[
+    s/.style={draw, minimum width=30mm, minimum height=15mm, align=center, inner sep=3pt},
+    f/.style={font=\small, align=center},
+    node distance=9mm]
+  % row 1: ultrasonic path
+  \node[s] (p1) {วัดเวลา ECHO\\[-2pt]\small TIM2 นับ 1 MHz};
+  \node[s, right=of p1] (p2) {แปลงเป็นระยะ\\[-2pt]\small d = t $\times$ 0.1715 mm};
+  \node[s, right=of p2] (p3) {median 5 ค่า\\[-2pt]\small ตัดค่าที่เพี้ยน};
+  \node[s, right=of p3] (p4) {EMA\\[-2pt]\small $\alpha = 0.3$};
+  \draw[->] (p1) -- (p2); \draw[->] (p2) -- (p3); \draw[->] (p3) -- (p4);
+  \node[f, above=1mm of p1] {ทุก 60 ms};
+
+  % row 2: evaluation every 1 s
+  \node[s, below=16mm of p4] (q1) {ระดับน้ำ\\[-2pt]\small lvl = H $-$ d};
+  \node[s, left=of q1] (q2) {อัตราน้ำขึ้น\\[-2pt]\small เทียบค่าเมื่อ 30 s ก่อน};
+  \node[s, left=of q2] (q3) {ETA\\[-2pt]\small (crit $-$ lvl) / rate};
+  \node[s, left=of q3, line width=1pt] (q4) {ตัดสินสถานะ\\[-2pt]\small + hysteresis};
+  \draw[->] (p4) -- (q1); \draw[->] (q1) -- (q2); \draw[->] (q2) -- (q3); \draw[->] (q3) -- (q4);
+  \node[f, right=1mm of q1, anchor=west] {ทุก 1 s};
+
+  \node[s, below=10mm of q1, dashed] (adc) {water sensor\\[-2pt]\small ADC เฉลี่ย 4 ครั้ง};
+  \draw[->] (adc.west) -| node[f, pos=0.25, below]{wet = ADC $>$ 1500} (q4.south);
+
+\end{tikzpicture}
+\end{document}

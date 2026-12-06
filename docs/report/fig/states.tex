@@ -1,0 +1,22 @@
+\documentclass[border=4pt]{standalone}
+\input{preamble}
+\begin{document}
+\begin{tikzpicture}[
+    st/.style={draw, circle, minimum size=24mm, align=center, line width=1pt},
+    tr/.style={->, line width=0.7pt},
+    c/.style={font=\small, align=center, fill=white, inner sep=1.5pt}]
+  \node[st] (n) at (0,0)    {\textbf{NORMAL}\\[-2pt]\small ไม่ดัง};
+  \node[st] (w) at (75mm,0) {\textbf{WATCH}\\[-2pt]\small ดังสั้น ๆ ทุก 2 s};
+  \node[st] (a) at (150mm,0){\textbf{ALERT}\\[-2pt]\small ดังสลับทุก 200 ms};
+
+  \draw[tr] (n) to[bend left=22] node[c, above]{lvl $\geq$ 8 cm หรือ rate $\geq$ 2 cm/min\\[-3pt]หรือ water sensor เปียก} (w);
+  \draw[tr] (w) to[bend left=22] node[c, below]{lvl $<$ 7 cm และ rate $<$ 1.5 cm/min\\[-3pt]และไม่เปียก} (n);
+  \draw[tr] (w) to[bend left=22] node[c, above]{lvl $\geq$ 15 cm\\[-3pt]หรือ (เปียก และ lvl $\geq$ 8 cm)} (a);
+  \draw[tr] (a) to[bend left=22] node[c, below]{lvl $<$ 14 cm\\[-3pt]และไม่เข้าเงื่อนไขเปียก} (w);
+  \draw[tr] (n.north) .. controls +(0,32mm) and +(0,32mm) .. node[c, above]{น้ำขึ้นถึงเกณฑ์ ALERT เลยในรอบเดียว (เช็คทุก 1 s)} (a.north);
+
+  \node[font=\small, align=left, anchor=north west] at (-12mm,-22mm)
+   {ตอนน้ำขึ้นเปลี่ยนสถานะทันที ตอนน้ำลดต้องต่ำกว่าเกณฑ์อีก 1 cm (และ rate ต่ำกว่าอีก 0.5 cm/min) สถานะจะได้ไม่สลับไปมาตอนผิวน้ำกระเพื่อม\\[-2pt]
+    ถ้าสถานะแย่ลงหรือกลับเป็น NORMAL ระบบจะยกเลิก MUTE เอง จะได้ไม่เผลอปิดเสียงค้างไว้ตอนน้ำขึ้นรอบใหม่};
+\end{tikzpicture}
+\end{document}

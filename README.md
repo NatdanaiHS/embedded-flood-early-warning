@@ -30,11 +30,18 @@ An ESP32 bridges it to WiFi and the NETPIE cloud.
 ## Repository layout
 
 ```
-stm32/Core/Inc/app.h     add to the STM32CubeIDE project
-stm32/Core/Src/app.c     all STM32 logic (HAL)
-esp32/                   PlatformIO project for the ESP32 bridge
-esp32/include/secrets.example.h   copy to secrets.h and fill in
+stm32/                   complete STM32CubeIDE project (open with File > Import > Existing Projects)
+stm32/flood_node.ioc     CubeMX configuration (pins, USART1, ADC1, TIM2)
+stm32/Core/Src/app.c     all our STM32 logic (HAL); main.c only calls app_init() / app_loop()
+esp32/                   PlatformIO project for the ESP32-S3 bridge
+esp32/include/secrets.example.h   copy to secrets.h and fill in (secrets.h is git-ignored)
+docs/wiring.html         wiring guide for the single breadboard
+docs/report/             final report (report.docx) + TikZ figures and the scripts that build them
+SETUP.md                 how to continue the work on another computer
+CLAUDE.md                notes for Claude Code (project context, rules, how to rebuild the report)
 ```
+
+**New machine? Read [SETUP.md](SETUP.md).**
 
 ## 1. Tools (Windows)
 
@@ -51,7 +58,12 @@ esp32/include/secrets.example.h   copy to secrets.h and fill in
 > `D:\CODE\embedded-final`, or build with
 > `$env:PLATFORMIO_WORKSPACE_DIR="C:\pio-ws\esp32"; pio run`.
 
-## 2. STM32 — STM32CubeMX + STM32CubeIDE 2.2.0 project
+## 2. STM32 — STM32CubeIDE 2.2.0 project
+
+The finished project is already in `stm32/`: in CubeIDE use **File → Import →
+Existing Projects into Workspace**, select the `stm32` folder, then Build and
+Run. The rest of this section is only needed if you want to **recreate the
+CubeMX project from scratch**.
 
 Since CubeIDE 2.0, CubeMX is **not** inside the IDE any more: configure and
 generate in CubeMX, then import into CubeIDE. Keep the project path free of
@@ -129,11 +141,11 @@ the STM32, so the UART link can be tested before the cloud is set up.
 |---|---|---|
 | HC-SR04 VCC | 5 V rail | HC-SR04 needs 5 V |
 | HC-SR04 TRIG | PB10 (D6) | 3.3 V trigger is fine |
-| HC-SR04 ECHO | PB4 (D5) **through divider** 1 kΩ / 2 kΩ | ECHO is 5 V |
+| HC-SR04 ECHO | PB4 (D5), direct | ECHO is 5 V, but PB4 is 5 V tolerant (FT) on the F411. If ECHO is ever moved to a non-FT pin use a 1 kΩ / 2 kΩ divider |
 | Water sensor + / − / S | 3.3 V / GND / PA0 (A0) | |
-| KY-012 S / + / − | PB5 (D4) / 3.3 V or 5 V / GND | active buzzer |
-| STM32 PA9 (TX) | ESP32 RX (GPIO16, S3: GPIO18) | both 3.3 V logic |
-| STM32 PA10 (RX) | ESP32 TX (GPIO17) | |
+| KY-012 S / + / − | PB5 (D4) / 3.3 V / GND | active buzzer |
+| STM32 PA9 (TX) | ESP32-S3 GPIO18 (RX) | both 3.3 V logic (classic ESP32: GPIO16) |
+| STM32 PA10 (RX) | ESP32-S3 GPIO17 (TX) | |
 | **GND** | **GND of every board** | common ground is required |
 
 Power: MB102 breadboard module gives the 5 V / 3.3 V rails; the mini buck

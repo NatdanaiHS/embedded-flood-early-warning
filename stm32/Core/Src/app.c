@@ -30,8 +30,10 @@
 extern ADC_HandleTypeDef hadc1;
 extern TIM_HandleTypeDef htim2;
 extern UART_HandleTypeDef huart1; /* ESP32 link */
-#ifndef APP_NO_DEBUG_UART
-extern UART_HandleTypeDef huart2; /* ST-Link virtual COM port (debug log) */
+/* Optional: also print every line on the ST-Link virtual COM port.
+ * Enable USART2 (PA2/PA3) in CubeMX and add `#define APP_DEBUG_UART` in app.h. */
+#ifdef APP_DEBUG_UART
+extern UART_HandleTypeDef huart2;
 #endif
 
 /* ---- Pins (CubeMX user labels win if you set them) ---- */
@@ -106,7 +108,7 @@ static void send_line(const char *s)
 {
     uint16_t n = (uint16_t)strlen(s);
     HAL_UART_Transmit(&huart1, (uint8_t *)s, n, 50);
-#ifndef APP_NO_DEBUG_UART
+#ifdef APP_DEBUG_UART
     HAL_UART_Transmit(&huart2, (uint8_t *)s, n, 50);
 #endif
 }
@@ -278,6 +280,15 @@ void app_init(void)
 
     HAL_GPIO_WritePin(US_TRIG_GPIO_Port, US_TRIG_Pin, GPIO_PIN_RESET);
     HAL_GPIO_WritePin(BUZZER_GPIO_Port, BUZZER_Pin, GPIO_PIN_RESET);
+
+    /* LD2 (green user LED, PA5) as status light even if CubeMX did not set it up */
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    GPIO_InitTypeDef led = {0};
+    led.Pin = LD2_Pin;
+    led.Mode = GPIO_MODE_OUTPUT_PP;
+    led.Pull = GPIO_NOPULL;
+    led.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(LD2_GPIO_Port, &led);
 
     HAL_UART_Receive_IT(&huart1, &rx_byte, 1);
     send_line("{\"boot\":\"stm32 flood node\"}\n");

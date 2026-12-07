@@ -131,9 +131,23 @@ the STM32, so the UART link can be tested before the cloud is set up.
 1. netpie.io → create Project → create Device → copy Client ID / Token / Secret
    into `secrets.h`.
 2. Device → Shadow will show `level_cm`, `rate_cm_min`, `eta_min`, `state_text`…
-3. Freeboard: add datasources from the device shadow, widgets: gauge (level),
-   text (state_text, eta_min), indicator (stm32_online), and buttons that
-   publish `@msg/cmd` with `MUTE`, `TEST`, `ZERO`.
+3. Dashboard (datasource name `dash`, device alias `node`):
+   - one **HTML** widget (height 11): paste the whole of
+     `docs/netpie/monitor-widget.html` into its HTML field. It shows state, level,
+     time to critical, rise rate, probe, distance and a 5-minute level chart.
+   - **Button** widgets that run `#["node"].publishMsg("cmd","TEST")`, and the same
+     with `MUTE`, `UNMUTE`, `ZERO`.
+
+   The 8 cm / 15 cm thresholds are written at the top of the widget script. Change
+   them there too if you change them with `CFG`.
+
+### Testing the time-to-critical countdown
+The countdown only exists while the level is **below 15 cm and rising**. A hand put
+in front of the sensor jumps straight past 15 cm ("Reached") and removing it reads
+as falling, so test with a slow rise:
+1. Sensor about 30 cm above the empty container (or a table), then press `ZERO`.
+2. Pour slowly, or lift a flat book toward the sensor about 1 cm every 10 s.
+3. After a few seconds the countdown appears and counts down to 15 cm.
 
 ## 4. Wiring
 
@@ -167,9 +181,12 @@ Replies look like `{"ack":"CFG","h":300,"warn":80,"crit":150}`.
 
 ## 6. Demo script (4 min)
 
-1. Show dashboard: NORMAL, level ≈ 0. Send `ZERO` from the dashboard to calibrate.
-2. Pour water into the container slowly → level climbs, rate shows, state WATCH,
-   ETA counts down, Telegram message arrives.
-3. Touch the water probe / keep pouring → ALERT siren. Press MUTE on the dashboard.
-4. Change thresholds with `CFG` live, show the STM32 obeys.
-5. Unplug the STM32↔ESP32 wire → dashboard shows `stm32_online = false`.
+1. Show dashboard: NORMAL, level ≈ 0. Press **Zero level** while the container is empty.
+2. Pour water slowly → level climbs, rise rate shows, "Time to critical" counts down,
+   state WATCH (short beep every 2 s) once the level passes 8 cm or rises fast.
+3. Water reaches the probe and the level is above 8 cm (or the level passes 15 cm)
+   → ALERT siren. Press **Mute buzzer** on the dashboard.
+4. Unplug the STM32 TX → ESP32 RX wire → within 3 s the dashboard shows NO LIVE DATA /
+   STM32 offline, while the STM32 keeps measuring and alarming on its own. Plug it back.
+
+Telegram is optional and off unless `TELEGRAM_*` is set in `secrets.h`.

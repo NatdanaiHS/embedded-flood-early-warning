@@ -30,7 +30,9 @@ STM32 กรอง (median5 + EMA 0.3), คำนวณระดับน้ำ,
 ส่ง JSON ทาง USART1 (PA9 TX, PA10 RX, 115200) ทุก 500 ms ให้ ESP32-S3 (UART1 RX=GPIO18, TX=GPIO17)
 ESP32-S3 ต่อ WiFi + MQTT ไป NETPIE (device alias `node`) เขียน device shadow ทุก 2 s และรับคำสั่งที่ `@msg/cmd`
 (PING, MUTE, UNMUTE, TEST, ZERO, CFG h warn crit) ส่งต่อให้ STM32
-Dashboard ชื่อ "Flood Early Warning" อยู่บน NETPIE (สร้างด้วย dashlet/Freeboard ไม่ใช่โค้ดใน repo)
+Dashboard ชื่อ "Flood Early Warning" อยู่บน NETPIE (dashlet/Freeboard) ข้อความบนหน้าใช้ภาษาอังกฤษล้วน
+ส่วนแสดงผลเป็น HTML widget อันเดียว โค้ดอยู่ที่ `docs/netpie/monitor-widget.html` (แก้แล้วต้องวางใน NETPIE ใหม่เอง
+ห้ามใช้ backtick ในไฟล์ เพราะ NETPIE ครอบทั้งไฟล์ด้วย template literal) ปุ่มคำสั่ง 4 ปุ่มเป็น Button widget ปกติ
 
 ค่าเริ่มต้น: ความสูงติดตั้ง 300 mm, warn 80 mm, crit 150 mm, rate_warn 20 mm/min, wet threshold ADC 1500
 

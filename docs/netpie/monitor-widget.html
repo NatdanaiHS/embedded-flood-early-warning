@@ -1,0 +1,163 @@
+<style>
+.fw{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b0b0b;padding:4px 6px;box-sizing:border-box;text-align:left;line-height:1.25}
+.fw *{box-sizing:border-box}
+.fw-banner{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:10px;border-left:8px solid}
+.fw-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex:none}
+.fw-state{font-size:28px;font-weight:700}
+.fw-why{font-size:13px;color:#52514e}
+.fw-chips{margin-left:auto;display:flex;flex-direction:column;gap:3px;font-size:12px;color:#52514e;white-space:nowrap}
+.fw-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.fw-mid{display:flex;gap:10px;margin-top:10px}
+.fw-card{border:1px solid #e1e0d9;border-radius:10px;padding:10px 12px;background:#fff}
+.fw-label{font-size:12px;color:#6b6a65;text-transform:uppercase;letter-spacing:.04em}
+.fw-tank{width:230px;flex:none}
+.fw-hero{font-size:46px;font-weight:700}
+.fw-hero small,.fw-val small{font-size:15px;font-weight:500;color:#52514e;margin-left:4px}
+.fw-grid{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fw-val{font-size:30px;font-weight:700;margin-top:10px;white-space:nowrap}
+.fw-sub{font-size:12px;color:#6b6a65;margin-top:4px}
+.fw-chart{margin-top:10px}
+.fw-foot{margin-top:8px;font-size:12px;color:#898781;display:flex;justify-content:space-between}
+@media (max-width:640px){
+.fw-banner{flex-wrap:wrap}
+.fw-banner>div:nth-child(2){flex:1;min-width:0}
+.fw-chips{margin-left:0;flex-direction:row;flex-wrap:wrap;gap:4px 12px;width:100%}
+.fw-mid{flex-direction:column}
+.fw-tank{width:100%}
+.fw-tank svg{height:130px}
+.fw-hero{font-size:38px}
+.fw-val{font-size:22px;white-space:normal}
+.fw-card{min-width:0;padding:8px 10px}
+.fw-sub{font-size:11px}
+.fw-foot{flex-direction:column;gap:2px}
+}
+</style>
+${(function () {
+  var WARN = 8, CRIT = 15, MAX = 30, WET = 1500, SPAN = 300000;
+  var node = ((datasources["dash"] || {})["node"]) || {};
+  var s = node["shadow"] || {};
+  if (s.level_cm === undefined) return '<div class="fw"><div class="fw-card">Waiting for data from NETPIE...</div></div>';
+
+  var st = node["status"];
+  if (st && typeof st === "object") st = st.status;
+  var espDown = (st === 0 || st === "0" || st === false);
+  var stmOk = s.stm32_online === true || s.stm32_online === 1 || s.stm32_online === "true";
+  var live = !espDown && stmOk;
+
+  var level = Number(s.level_cm) || 0;
+  var rate = Number(s.rate_cm_min) || 0;
+  var eta = Number(s.eta_min);
+  var dist = Number(s.distance_cm) || 0;
+  var wetRaw = Number(s.wet_raw) || 0;
+  var wet = wetRaw > WET;
+  var muted = Number(s.muted) === 1 || s.muted === true;
+  var state = String(s.state_text || "NORMAL");
+
+  /* status banner */
+  var col, tint, icon, title, why = [], iconInk = "#fff";
+  if (!live) {
+    col = "#898781"; tint = "#f1f0ec"; icon = "?"; title = "NO LIVE DATA";
+    why = [espDown ? "ESP32 is offline" : "STM32 is not sending data", "showing last values"];
+  } else if (state === "ALERT") {
+    col = "#d03b3b"; tint = "#fbe9e9"; icon = "!"; title = "ALERT";
+    why = [level >= CRIT ? "Level is at or above " + CRIT + " cm" : "Probe is wet and level is above " + WARN + " cm"];
+  } else if (state === "WATCH") {
+    col = "#fab219"; tint = "#fef4dd"; icon = "!"; title = "WATCH"; iconInk = "#0b0b0b";
+    if (level >= WARN) why.push("Level above " + WARN + " cm");
+    if (rate >= 2) why.push("Rising fast");
+    if (wet) why.push("Probe is wet");
+    if (!why.length) why.push("Level is settling");
+  } else {
+    col = "#0ca30c"; tint = "#e7f5e7"; icon = "✓"; title = "NORMAL";
+    why = ["Water level is safe"];
+  }
+  function chip(ok, text, offColor) {
+    return '<span><span class="fw-dot" style="background:' + (ok ? "#0ca30c" : offColor) + '"></span>' + text + '</span>';
+  }
+  var chips = chip(!espDown, espDown ? "ESP32 offline" : "ESP32 online", "#d03b3b")
+            + chip(stmOk && !espDown, stmOk && !espDown ? "STM32 online" : "STM32 offline", "#d03b3b")
+            + chip(!muted, muted ? "Buzzer muted" : "Buzzer sound on", "#fab219");
+
+  /* time to critical level */
+  var etaVal, etaSub;
+  if (!live) { etaVal = "--"; etaSub = "no live data"; }
+  else if (level >= CRIT || eta === 0) { etaVal = "Reached"; etaSub = "already at " + CRIT + " cm or higher"; }
+  else if (rate >= 0.5 && eta > 0) {
+    var sec = Math.round(eta * 60);
+    etaVal = sec >= 3600 ? "&gt; 1<small>h</small>"
+           : sec >= 60 ? Math.floor(sec / 60) + "<small>min</small> " + (sec % 60) + "<small>s</small>"
+           : sec + "<small>s</small>";
+    etaSub = "to reach " + CRIT + " cm at this rate";
+  }
+  else if (rate <= -0.5) { etaVal = "Falling"; etaSub = "water is going down"; }
+  else { etaVal = "Steady"; etaSub = "water is not rising"; }
+
+  function tile(label, val, sub) {
+    return '<div class="fw-card"><div class="fw-label">' + label + '</div><div class="fw-val">' + val
+         + '</div><div class="fw-sub">' + sub + '</div></div>';
+  }
+  var rateTxt = (rate > 0 ? "+" : "") + rate.toFixed(1) + "<small>cm/min</small>";
+
+  /* tank */
+  function ty(v) { return 190 - Math.max(0, Math.min(MAX, v)) / MAX * 180; }
+  function mark(v, c, name) {
+    return '<line x1="14" x2="106" y1="' + ty(v) + '" y2="' + ty(v) + '" stroke="' + c + '" stroke-width="2" stroke-dasharray="5 4"/>'
+         + '<text x="112" y="' + (ty(v) + 4) + '" font-size="11" fill="#52514e">' + name + " " + v + '</text>';
+  }
+  var tank = '<svg viewBox="0 0 180 200" width="100%" height="190">'
+    + '<rect x="20" y="10" width="80" height="180" rx="6" fill="#f3f2ee" stroke="#c3c2b7"/>'
+    + '<rect x="21" y="' + ty(level) + '" width="78" height="' + (190 - ty(level)) + '" fill="#2a78d6"/>'
+    + mark(WARN, "#c98500", "Warn") + mark(CRIT, "#d03b3b", "Critical")
+    + '<text x="112" y="14" font-size="11" fill="#898781">' + MAX + ' cm</text>'
+    + '<text x="112" y="192" font-size="11" fill="#898781">0</text></svg>';
+
+  /* level history kept in this browser tab */
+  var now = Date.now();
+  var h = window.__floodHist || (window.__floodHist = []);
+  if (live && (!h.length || now - h[h.length - 1][0] >= 1500)) h.push([now, level]);
+  while (h.length && now - h[0][0] > SPAN) h.shift();
+  var top = 20;
+  h.forEach(function (p) { if (p[1] > top - 2) top = Math.min(MAX, Math.ceil((p[1] + 2) / 5) * 5); });
+  function cx(t) { return 740 - (now - t) / SPAN * 700; }
+  function cy(v) { return 110 - Math.max(0, Math.min(top, v)) / top * 100; }
+  function guide(v, c, dash) {
+    return '<line x1="40" x2="740" y1="' + cy(v) + '" y2="' + cy(v) + '" stroke="' + c + '" stroke-width="1" stroke-dasharray="' + dash + '"/>'
+         + '<text x="32" y="' + (cy(v) + 4) + '" font-size="12" text-anchor="end" fill="#898781">' + v + '</text>';
+  }
+  var line = "", area = "", dot = "";
+  if (h.length) {
+    line = h.map(function (p) { return cx(p[0]).toFixed(1) + "," + cy(p[1]).toFixed(1); }).join(" ");
+    var last = h[h.length - 1];
+    area = '<polygon points="' + cx(h[0][0]).toFixed(1) + ',110 ' + line + ' ' + cx(last[0]).toFixed(1) + ',110" fill="#2a78d6" opacity="0.12"/>';
+    dot = '<circle cx="' + cx(last[0]) + '" cy="' + cy(last[1]) + '" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/>';
+    line = '<polyline points="' + line + '" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>';
+  }
+  var chart = '<svg viewBox="0 0 760 132" width="100%">'
+    + guide(0, "#c3c2b7", "none") + guide(WARN, "#c98500", "5 4") + guide(CRIT, "#d03b3b", "5 4")
+    + area + line + dot
+    + '<text x="40" y="128" font-size="12" fill="#898781">5 min ago</text>'
+    + '<text x="740" y="128" font-size="12" text-anchor="end" fill="#898781">now</text></svg>';
+
+  var up = Number(s.stm32_uptime_s) || 0;
+  var upTxt = up >= 3600 ? Math.floor(up / 3600) + " h " + Math.floor(up % 3600 / 60) + " min"
+            : up >= 60 ? Math.floor(up / 60) + " min " + (up % 60) + " s" : up + " s";
+  var cmd = String(s.last_cmd || "-").replace(/[^A-Za-z0-9 .]/g, "").slice(0, 30);
+  var dim = live ? "" : "opacity:.5;";
+
+  return '<div class="fw">'
+    + '<div class="fw-banner" style="background:' + tint + ';border-color:' + col + '">'
+    +   '<div class="fw-icon" style="background:' + col + ';color:' + iconInk + '">' + icon + '</div>'
+    +   '<div><div class="fw-state">' + title + '</div><div class="fw-why">' + why.join(" &middot; ") + '</div></div>'
+    +   '<div class="fw-chips">' + chips + '</div></div>'
+    + '<div class="fw-mid" style="' + dim + '">'
+    +   '<div class="fw-card fw-tank"><div class="fw-label">Water level</div><div class="fw-hero">' + level.toFixed(1) + '<small>cm</small></div>' + tank + '</div>'
+    +   '<div class="fw-grid">'
+    +     tile("Time to critical", etaVal, etaSub)
+    +     tile("Rise rate", rateTxt, "average of last 30 s")
+    +     tile("Water probe", wet ? "Wet" : "Dry", "ADC reading " + wetRaw)
+    +     tile("Sensor distance", dist.toFixed(1) + "<small>cm</small>", "sensor to water surface")
+    +   '</div></div>'
+    + '<div class="fw-card fw-chart" style="' + dim + '"><div class="fw-label">Water level, last 5 minutes (cm)</div>' + chart + '</div>'
+    + '<div class="fw-foot"><span>STM32 uptime ' + upTxt + '</span><span>Last command: ' + cmd + '</span></div>'
+    + '</div>';
+})()}

@@ -43,13 +43,13 @@ Dashboard ชื่อ "Flood Early Warning" อยู่บน NETPIE (dashlet/
 | `stm32/` | โปรเจกต์ STM32CubeIDE ครบ (import ได้เลย) โค้ดของเราอยู่ใน `Core/Src/app.c`, `Core/Inc/app.h` |
 | `esp32/` | โปรเจกต์ PlatformIO (`src/main.cpp`) `include/secrets.h` ไม่อยู่ใน git |
 | `docs/wiring.html` | ผังต่อสายบน breadboard |
-| `docs/report/report.docx` | รายงาน (Word, ฟอนต์ TH SarabunPSK) |
+| `docs/report/report.docx`, `report.pdf` | รายงานฉบับสุดท้ายที่ส่ง (แก้ใน Word แล้ว ไม่ตรงกับ `build_report.js`) |
 | `docs/report/fig/*.tex` | รูปในรายงานวาดด้วย TikZ แล้วสร้างเป็น `docs/report/img/*.png` |
 | `docs/report/build_report.js` | สคริปต์สร้าง `report.docx` (ข้อความทั้งหมดอยู่ในตัวแปร `body`) |
 
 ## ข้อควรระวังเวลาแก้รายงาน
 
-- เพื่อนในกลุ่มอาจแก้ `report.docx` ใน Word ตรง ๆ **อย่ารัน `node build_report.js` ทับ** โดยไม่ถามก่อน
+- `report.docx` ถูกแก้ใน Word จนเป็นฉบับสุดท้ายแล้ว **ห้ามรัน `node build_report.js` ทับ**
   (สคริปต์สร้างไฟล์ใหม่ทั้งไฟล์ และไม่รู้ว่าใน Word ถูกแก้อะไรไปบ้าง)
   ถ้าต้องแก้เล็กน้อยในไฟล์ที่ถูกแก้แล้ว ให้แก้ XML ในตัว docx (unpack, แก้ `word/document.xml`, zip กลับ) แทน
 - รูป: แก้ `fig/<ชื่อ>.tex` แล้วรัน `node fig/build_figs.js <ชื่อ>` ต้องมี XeLaTeX, `pdftoppm` และฟอนต์ TH SarabunPSK

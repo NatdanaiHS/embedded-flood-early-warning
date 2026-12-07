@@ -36,7 +36,7 @@ stm32/Core/Src/app.c     all our STM32 logic (HAL); main.c only calls app_init()
 esp32/                   PlatformIO project for the ESP32-S3 bridge
 esp32/include/secrets.example.h   copy to secrets.h and fill in (secrets.h is git-ignored)
 docs/wiring.html         wiring guide for the single breadboard
-docs/report/             final report (report.docx) + TikZ figures and the scripts that build them
+docs/report/             final report (report.docx, report.pdf) + TikZ figures and the scripts that build them
 SETUP.md                 how to continue the work on another computer
 CLAUDE.md                notes for Claude Code (project context, rules, how to rebuild the report)
 ```
